@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shockwave AI — AI-Powered Market Risk Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* Extra landing-page-only styles */
+    .globe-preview-wrap {
+      position: relative; margin: 60px auto 0;
+      width: min(700px, 90vw); height: min(700px, 90vw);
+      animation: fadeInUp 1s 0.5s ease both;
+    }
+    .globe-preview-wrap canvas { border-radius: 50%; }
+    .floating-cards {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .float-card {
+      position: absolute;
+      padding: 10px 16px;
+      background: rgba(10,15,36,0.9);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      animation: float 4s ease-in-out infinite;
+      white-space: nowrap;
+    }
+    .float-card:nth-child(1){ top:10%; left:-8%;  animation-delay:0s; }
+    .float-card:nth-child(2){ top:30%; right:-12%;animation-delay:1s; }
+    .float-card:nth-child(3){ bottom:25%;left:-6%;animation-delay:2s; }
+    .float-card:nth-child(4){ bottom:10%;right:-5%;animation-delay:1.5s;}
+    @keyframes float {
+      0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)}
+    }
+    .fc-label { font-size:10px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.08em; }
+    .fc-val   { font-size:16px; font-weight:800; }
+    .fc-change{ font-size:11px; }
+    .fc-change.up { color: #00D4B1; } .fc-change.down { color: #FF4757; }
+
+    .how-section { padding: 80px 48px; position: relative; z-index: 1; }
+    .how-steps   { display:flex; gap:0; max-width:900px; margin:0 auto; position:relative; }
+    .how-steps::before {
+      content:''; position:absolute; top:28px; left:60px; right:60px; height:1px;
+      background:linear-gradient(90deg, var(--teal), var(--purple), var(--gold));
+    }
+    .how-step { flex:1; text-align:center; padding:0 16px; }
+    .how-num  {
+      width:56px; height:56px; border-radius:50%;
+      background:linear-gradient(135deg,var(--purple),var(--teal));
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px; font-weight:800; margin:0 auto 16px;
+      position:relative; z-index:1;
+    }
+    .how-label { font-size:14px; font-weight:600; margin-bottom:6px; }
+    .how-desc  { font-size:12px; color:var(--muted); }
+
+    .cta-section {
+      padding:100px 48px; text-align:center; position:relative; z-index:1;
+    }
+    .cta-glow {
+      position:absolute; top:50%;left:50%;transform:translate(-50%,-50%);
+      width:600px;height:300px;
+      background:radial-gradient(ellipse,rgba(123,47,190,0.25),transparent 70%);
+      pointer-events:none;
+    }
+
+    footer {
+      padding:32px 48px; border-top:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      position:relative; z-index:1;
+      color:var(--muted); font-size:13px;
+    }
+  </style>
+</head>
+<body class="landing-page">
+
+  <!-- Aurora background -->
+  <canvas id="aurora-canvas"></canvas>
+
+  <!-- Shockwave rings -->
+  <div class="shockwave-rings">
+    <div class="sw-ring"></div>
+    <div class="sw-ring"></div>
+    <div class="sw-ring"></div>
+    <div class="sw-ring"></div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">
+      <img src="assets/logo.jpg" alt="Shockwave AI" class="nav-logo-img"
+           onerror="this.style.display='none';document.getElementById('logo-fb').style.display='flex'"/>
+      <span id="logo-fb" style="display:none" class="nav-logo-icon">⚡</span>
+      SHOCKWAVE AI
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="#features">Features</a>
+      <a class="nav-link" href="#how">How it Works</a>
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="#">Docs</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-outline btn-sm">Sign In</button>
+      <a href="dashboard.html"><button class="btn-primary btn-sm" data-magnetic>Launch App →</button></a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      AI-Powered · Real-Time · Market Intelligence
+    </div>
+
+    <h1 class="hero-title">
+      <span class="hero-title-line1">DETECT MARKET</span>
+      <span class="hero-title-line2">SHOCKWAVES</span>
+    </h1>
+
+    <p class="hero-sub">
+      Connect financial news to companies, classify sentiment with NLP, and get
+      configurable risk alerts — all on a stunning interactive 3D globe.
+    </p>
+
+    <div class="hero-actions">
+      <a href="dashboard.html">
+        <button class="btn-primary" data-magnetic>
+          🚀 Open Dashboard
+        </button>
+      </a>
+      <button class="btn-outline" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+        Explore Features
+      </button>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Global Companies</div></div>
+      <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Market Sectors</div></div>
+      <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Sentiment Classes</div></div>
+      <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Alert Configs</div></div>
+    </div>
+
+    <!-- Globe preview with floating cards -->
+    <div class="globe-preview-wrap">
+      <div id="globe-preview-container" style="width:100%;height:100%;"></div>
+      <div class="floating-cards">
+        <div class="float-card">
+          <div class="fc-label">NVDA</div>
+          <div class="fc-val" style="color:#00D4B1">+5.3%</div>
+          <div class="fc-change up">📈 Positive Signal</div>
+        </div>
+        <div class="float-card">
+          <div class="fc-label">Market Risk</div>
+          <div class="fc-val" style="color:#FFB347">42%</div>
+          <div class="fc-change">⚠️ Moderate</div>
+        </div>
+        <div class="float-card">
+          <div class="fc-label">META</div>
+          <div class="fc-val" style="color:#FF4757">-3.8%</div>
+          <div class="fc-change down">📉 High Risk Alert</div>
+        </div>
+        <div class="float-card">
+          <div class="fc-label">Sentiment</div>
+          <div class="fc-val" style="color:#00D4B1">63%</div>
+          <div class="fc-change up">Positive Today</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features-section" id="features">
+    <h2 class="section-title">Everything You Need to <span style="color:var(--teal)">Stay Ahead</span></h2>
+    <p class="section-sub">AI-powered tools that connect news, markets, and risk signals</p>
+    <div class="features-grid">
+      <div class="feature-card glass-card">
+        <div class="feature-icon">🌐</div>
+        <h3 class="feature-title">Interactive 3D Globe</h3>
+        <p class="feature-desc">Zoom into any country to reveal company HQ logos. Click any company to get instant news and risk analysis.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon">🧠</div>
+        <h3 class="feature-title">NLP Sentiment Engine</h3>
+        <p class="feature-desc">Classify every news article as Positive, Neutral, or Negative using fine-tuned NLP with named-entity recognition.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon">🔔</div>
+        <h3 class="feature-title">Configurable Alerts</h3>
+        <p class="feature-desc">Set custom risk thresholds per company. Get instant notifications when sentiment crosses your configured limits.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon">📊</div>
+        <h3 class="feature-title">Sentiment Trend Charts</h3>
+        <p class="feature-desc">Track how positive, neutral, and negative sentiment evolves over time across sectors and individual companies.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon">🗺️</div>
+        <h3 class="feature-title">Sector Risk Heatmap</h3>
+        <p class="feature-desc">See which market sectors carry the highest risk at a glance with real-time radar and bar visualizations.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon">📰</div>
+        <h3 class="feature-title">Smart News Matching</h3>
+        <p class="feature-desc">Automatically link news articles to relevant companies and sectors using entity recognition and keyword matching.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-section" id="how">
+    <h2 class="section-title" style="margin-bottom:12px">How It Works</h2>
+    <p class="section-sub">From raw news to actionable risk insight in seconds</p>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-label">News Ingestion</div>
+        <div class="how-desc">Collect financial news from public sources and RSS feeds</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-label">Entity Matching</div>
+        <div class="how-desc">NER identifies companies, sectors, and locations</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-label">Sentiment Analysis</div>
+        <div class="how-desc">ML classifies sentiment: Positive / Neutral / Negative</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-label">Risk Scoring</div>
+        <div class="how-desc">Aggregate scores compute sector & company risk levels</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">5</div>
+        <div class="how-label">Alert & Dashboard</div>
+        <div class="how-desc">Visual reports and configurable alerts delivered instantly</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-glow"></div>
+    <h2 style="font-size:clamp(32px,5vw,56px);margin-bottom:16px">
+      Ready to Detect the Next <span style="color:var(--teal)">Shockwave?</span>
+    </h2>
+    <p style="font-size:18px;max-width:500px;margin:0 auto 36px">
+      Launch the full dashboard and start monitoring global market risk in real time.
+    </p>
+    <a href="dashboard.html">
+      <button class="btn-primary" style="font-size:16px;padding:14px 36px;" data-magnetic>
+        ⚡ Launch Shockwave AI Dashboard
+      </button>
+    </a>
+  </section>
+
+  <footer>
+    <div class="nav-logo" style="font-size:16px">
+      <div class="nav-logo-icon" style="width:28px;height:28px;font-size:14px">⚡</div>
+      SHOCKWAVE AI
+    </div>
+    <span>AI-PS02 · Financial News & Market Risk Intelligence System</span>
+    <span>Built with ❤️ &amp; Three.js</span>
+  </footer>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/globe.gl@2.26.5/dist/globe.gl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/globe.js"></script>
+  <script src="js/aurora.js"></script>
+  <script>
+    // Mini globe for landing hero
+    window.addEventListener('DOMContentLoaded', () => {
+      new AuroraBackground('aurora-canvas');
+
+      const previewContainer = document.getElementById('globe-preview-container');
+      if (previewContainer && window.Globe) {
+        const g = Globe()(previewContainer)
+          .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+          .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+          .atmosphereColor('#7B2FBE')
+          .atmosphereAltitude(0.3)
+          .backgroundColor('rgba(0,0,0,0)')
+          .pointsData(window.COMPANIES || [])
+          .pointColor(d => ({positive:'#00D4B1',neutral:'#FFB347',negative:'#FF4757'}[d.sentiment]))
+          .pointAltitude(0.01)
+          .pointRadius(0.4)
+          .arcsData([
+            {startLat:37.33,startLng:-122.00,endLat:51.51,endLng:-0.13,  arcColor:'rgba(0,212,177,0.5)'},
+            {startLat:35.68,startLng:139.65, endLat:37.33,endLng:-122.00,arcColor:'rgba(123,47,190,0.5)'},
+            {startLat:30.27,startLng:120.15, endLat:48.85,endLng:2.35,   arcColor:'rgba(255,71,87,0.5)'},
+            {startLat:12.97,startLng:77.59,  endLat:51.51,endLng:-0.13,  arcColor:'rgba(0,212,177,0.4)'},
+          ])
+          .arcColor('arcColor')
+          .arcDashLength(0.5).arcDashGap(0.3).arcDashAnimateTime(2000).arcStroke(0.6);
+
+        g.controls().autoRotate = true;
+        g.controls().autoRotateSpeed = 0.6;
+        g.controls().enableZoom = false;
+        g.controls().enablePan = false;
+      }
+    });
+  </script>
+</body>
+</html>

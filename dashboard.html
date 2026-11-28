@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shockwave AI — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body class="dashboard-page">
+
+<!-- Aurora bg canvas (behind everything) -->
+<canvas id="aurora-canvas"></canvas>
+
+<!-- ── Ticker tape ──────────────────────────────────────────── -->
+<div class="ticker-wrap">
+  <div id="ticker-tape"></div>
+</div>
+
+<!-- ── Dashboard nav ───────────────────────────────────────── -->
+<nav class="dash-nav">
+  <!-- Logo with actual image -->
+  <a href="index.html" class="nav-logo">
+    <img src="assets/logo.jpg" alt="Shockwave AI" class="nav-logo-img"
+         onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'"/>
+    <span id="logo-fallback" style="display:none" class="nav-logo-icon">⚡</span>
+    SHOCKWAVE AI
+  </a>
+
+  <div class="dash-nav-links">
+    <span class="dash-nav-link active" data-view="globe" onclick="showView(this,'globe')">🌐 Globe</span>
+    <span class="dash-nav-link" data-view="news" onclick="showView(this,'news')">📰 News Feed</span>
+    <span class="dash-nav-link" data-view="analytics" onclick="showView(this,'analytics')">📊 Analytics</span>
+    <span class="dash-nav-link" data-view="alerts" onclick="showView(this,'alerts')">🔔 Alerts</span>
+  </div>
+
+  <div class="dash-nav-right">
+    <span class="live-dot">LIVE</span>
+    <div class="msg-ball-btn" title="Alerts & Messages" onclick="openAlertsView()">
+      💬<span class="alert-badge" id="nav-alert-count">4</span>
+    </div>
+    <div class="icon-btn" title="Settings">⚙️</div>
+    <button class="btn-primary btn-sm">+ Add News</button>
+  </div>
+</nav>
+
+<!-- ═══ MAIN 3-COLUMN LAYOUT ═══════════════════════════════════ -->
+<div class="dash-main">
+
+  <!-- ══ LEFT SIDEBAR ════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Watchlist -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">My Watchlist</div>
+      <div id="watchlist"></div>
+      <div class="watchlist-add" style="margin-top:7px">
+        <input id="watchlist-input" type="text" placeholder="Ticker e.g. AAPL"/>
+        <button class="btn-primary btn-sm" id="add-watchlist-btn">+</button>
+      </div>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:3px 0"/>
+
+    <!-- Country fly-to -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Jump to Region</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+        <button class="region-btn" onclick="window.globeInstance?.flyToCountry('USA')">🇺🇸 USA</button>
+        <button class="region-btn" onclick="window.globeInstance?.flyToCountry('UK')">🇬🇧 UK</button>
+        <button class="region-btn" onclick="window.globeInstance?.flyToCountry('Japan')">🇯🇵 Japan</button>
+        <button class="region-btn" onclick="window.globeInstance?.flyToCountry('China')">🇨🇳 China</button>
+        <button class="region-btn" onclick="window.globeInstance?.flyToCountry('Germany')">🇩🇪 Germany</button>
+        <button class="region-btn" onclick="window.globeInstance?.flyToCountry('India')">🇮🇳 India</button>
+        <button class="region-btn" onclick="window.globeInstance?.flyToCountry('S.Korea')">🇰🇷 Korea</button>
+        <button class="region-btn" onclick="window.globeInstance?.flyToCountry('Australia')">🇦🇺 AUS</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ CENTER PANEL ═════════════════════════════════════════ -->
+  <main class="center-panel">
+
+    <!-- Globe -->
+    <div class="globe-section">
+      <div id="globe-container"></div>
+
+      <div id="globe-zoom-hint">🛸 Global View — Scroll to zoom in</div>
+      <button class="btn-outline btn-sm" id="globe-reset">↺ Reset</button>
+
+      <!-- Company slide panel -->
+      <div id="company-panel" class="glass-card"></div>
+
+      <!-- Country details pop-up panel -->
+      <div id="country-panel" class="glass-card"></div>
+
+      <!-- SINGLE ROW controls: All | Tech | Finance | Energy | Pharma | Auto | | 📈 | ➡️ | 📉 | [Hide] -->
+      <div class="globe-controls" id="globe-ctrl-row">
+        <!-- Sector filters -->
+        <button class="globe-filter-btn active" data-sector="ALL">All</button>
+        <button class="globe-filter-btn" data-sector="Tech">💻 Tech</button>
+        <button class="globe-filter-btn" data-sector="Finance">🏦 Finance</button>
+        <button class="globe-filter-btn" data-sector="Energy">⛽ Energy</button>
+        <button class="globe-filter-btn" data-sector="Pharma">💊 Pharma</button>
+        <button class="globe-filter-btn" data-sector="Auto">🚗 Auto</button>
+        <!-- Divider -->
+        <span class="gc-divider"></span>
+        <!-- Sentiment filters -->
+        <button class="globe-sentiment-btn positive" data-sentiment="positive">📈 Pos</button>
+        <button class="globe-sentiment-btn neutral"  data-sentiment="neutral">➡️ Neu</button>
+        <button class="globe-sentiment-btn negative" data-sentiment="negative">📉 Neg</button>
+        <!-- Hide toggle at the end -->
+        <button class="globe-hide-btn" id="globe-hide-btn" onclick="toggleGlobeControls()">Hide ▲</button>
+      </div>
+    </div>
+
+    <!-- Bottom: news + charts -->
+    <div class="bottom-panel">
+
+      <!-- News feed -->
+      <div class="news-panel" id="news-view">
+        <div class="panel-header">
+          <span class="panel-title">📰 News Feed</span>
+          <span class="live-dot">LIVE</span>
+        </div>
+
+        <!-- Single-row sector filter with hide -->
+        <div class="filter-row" id="sector-filter-row">
+          <button class="filter-btn active" data-filter="ALL">All</button>
+          <button class="filter-btn" data-filter="Tech">💻 Tech</button>
+          <button class="filter-btn" data-filter="Finance">🏦 Finance</button>
+          <button class="filter-btn" data-filter="Energy">⛽ Energy</button>
+          <button class="filter-btn" data-filter="Pharma">💊 Pharma</button>
+          <button class="filter-btn" data-filter="EV">⚡ EV</button>
+          <button class="filter-btn" data-filter="Commerce">🛒 Commerce</button>
+          <button class="filter-hide-btn" onclick="toggleFilterRow('sector-filter-row',this)">Hide ▲</button>
+        </div>
+
+        <!-- Single-row sentiment filter with hide -->
+        <div class="filter-row" id="sentiment-filter-row">
+          <button class="filter-btn sentiment-btn" data-sentiment="positive">📈 Positive</button>
+          <button class="filter-btn sentiment-btn" data-sentiment="neutral">➡️ Neutral</button>
+          <button class="filter-btn sentiment-btn" data-sentiment="negative">📉 Negative</button>
+          <button class="filter-hide-btn" onclick="toggleFilterRow('sentiment-filter-row',this)">Hide ▲</button>
+        </div>
+
+        <div id="news-feed"></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-panel">
+        <div class="chart-card glass-card">
+          <div class="panel-header" style="margin-bottom:6px">
+            <span class="panel-title">🎯 Sentiment Overview</span>
+          </div>
+          <div class="gauge-wrap">
+            <canvas id="sentiment-gauge" width="180" height="180"></canvas>
+            <div class="gauge-center">
+              <div class="gauge-pos" id="gauge-pos">—</div>
+              <div class="gauge-neg" id="gauge-neg">—</div>
+              <div class="gauge-total" id="gauge-total">loading…</div>
+            </div>
+          </div>
+          <div class="gauge-legend">
+            <span class="g-pos">Positive</span>
+            <span class="g-neu">Neutral</span>
+            <span class="g-neg">Negative</span>
+          </div>
+        </div>
+
+        <div class="chart-card glass-card">
+          <div class="panel-header" style="margin-bottom:6px"><span class="panel-title">📈 7-Day Trend</span></div>
+          <div style="height:140px;position:relative"><canvas id="trend-chart"></canvas></div>
+        </div>
+
+        <div class="chart-card glass-card">
+          <div class="panel-header" style="margin-bottom:6px"><span class="panel-title">🕸️ Sector Risk Radar</span></div>
+          <div style="height:190px;position:relative"><canvas id="sector-chart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dedicated Alerts View (opened via Alerts tab or Message Ball) -->
+    <div class="alerts-view" id="alerts-view">
+      <div class="alerts-view-card glass-card">
+        <div class="panel-header">
+          <span class="panel-title">⚙️ Alert Configuration</span>
+        </div>
+        <form class="alert-config" id="alert-threshold-form">
+          <label>Company / Ticker</label>
+          <select id="alert-company">
+            <option>AAPL</option><option>TSLA</option><option>NVDA</option>
+            <option>META</option><option>MSFT</option><option>BABA</option>
+            <option>BAYN</option><option>BP</option><option>TCS</option>
+            <option>INFY</option><option>RELIANCE</option><option>ADANI</option>
+          </select>
+          <label>Risk Threshold (%)</label>
+          <input type="range" id="alert-level" min="10" max="90" value="50"
+            oninput="document.getElementById('alert-level-val').textContent=this.value+'%'"/>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+            <span>10%</span><span id="alert-level-val">50%</span><span>90%</span>
+          </div>
+          <label>Sentiment Trigger</label>
+          <select>
+            <option>Negative only</option>
+            <option>Negative + Neutral</option>
+            <option>All sentiment changes</option>
+          </select>
+          <button class="btn-primary btn-sm" type="submit" style="width:100%;margin-top:12px">💾 Save Alert Rule</button>
+        </form>
+      </div>
+
+      <div class="alerts-view-card glass-card">
+        <div class="panel-header">
+          <span class="panel-title">🔔 Active Alerts</span>
+          <span style="font-size:11px;color:var(--red);font-weight:700" id="alert-count">4 ACTIVE</span>
+        </div>
+        <div id="alert-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══ RIGHT PANEL ══════════════════════════════════════════ -->
+  <aside class="right-panel">
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Market Overview</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        <div class="glass-card" style="padding:11px;text-align:center">
+          <div style="font-size:11px;color:var(--muted)">S&P 500</div>
+          <div style="font-size:17px;font-weight:800;color:var(--teal)">5,042</div>
+          <div style="font-size:11px;color:var(--teal)">+1.2%</div>
+        </div>
+        <div class="glass-card" style="padding:11px;text-align:center">
+          <div style="font-size:11px;color:var(--muted)">NASDAQ</div>
+          <div style="font-size:17px;font-weight:800;color:var(--teal)">15,891</div>
+          <div style="font-size:11px;color:var(--teal)">+0.8%</div>
+        </div>
+        <div class="glass-card" style="padding:11px;text-align:center">
+          <div style="font-size:11px;color:var(--muted)">Fear Index</div>
+          <div style="font-size:17px;font-weight:800;color:var(--gold)">24.3</div>
+          <div style="font-size:11px;color:var(--gold)">Moderate</div>
+        </div>
+        <div class="glass-card" style="padding:11px;text-align:center">
+          <div style="font-size:11px;color:var(--muted)">Risk Score</div>
+          <div style="font-size:17px;font-weight:800;color:var(--red)">67%</div>
+          <div style="font-size:11px;color:var(--red)">↑ High</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Sector Risk Scores</div>
+      <div id="sector-risks"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Top Risk Movers</div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div class="glass-card" style="padding:9px;display:flex;align-items:center;gap:9px;cursor:pointer" onclick="dashboard.focusCompany('BAYN')">
+          <span style="font-size:16px">⬆️</span>
+          <div style="flex:1"><div style="font-size:11px;font-weight:700">BAYER (BAYN)</div><div style="font-size:10px;color:var(--muted)">Roundup appeal lost</div></div>
+          <span style="color:var(--red);font-weight:700;font-size:12px">+88%</span>
+        </div>
+        <div class="glass-card" style="padding:9px;display:flex;align-items:center;gap:9px;cursor:pointer" onclick="dashboard.focusCompany('META')">
+          <span style="font-size:16px">⬆️</span>
+          <div style="flex:1"><div style="font-size:11px;font-weight:700">META</div><div style="font-size:10px;color:var(--muted)">EU privacy fine</div></div>
+          <span style="color:var(--red);font-weight:700;font-size:12px">+82%</span>
+        </div>
+        <div class="glass-card" style="padding:9px;display:flex;align-items:center;gap:9px;cursor:pointer" onclick="dashboard.focusCompany('ADANI')">
+          <span style="font-size:16px">⬆️</span>
+          <div style="flex:1"><div style="font-size:11px;font-weight:700">ADANI GROUP</div><div style="font-size:10px;color:var(--muted)">Regulatory scrutiny</div></div>
+          <span style="color:var(--red);font-weight:700;font-size:12px">+68%</span>
+        </div>
+        <div class="glass-card" style="padding:9px;display:flex;align-items:center;gap:9px;cursor:pointer" onclick="dashboard.focusCompany('TCS')">
+          <span style="font-size:16px">⬇️</span>
+          <div style="flex:1"><div style="font-size:11px;font-weight:700">TCS (India)</div><div style="font-size:10px;color:var(--muted)">Strong deal pipeline</div></div>
+          <span style="color:var(--teal);font-weight:700;font-size:12px">-20%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">NLP Model Confidence</div>
+      <div class="glass-card" style="padding:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+          <span style="font-size:12px;color:var(--muted)">Sentiment Accuracy</span>
+          <span style="font-size:12px;font-weight:700;color:var(--teal)">94.2%</span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden">
+          <div style="width:94.2%;height:100%;background:var(--teal);border-radius:2px"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin:9px 0 5px">
+          <span style="font-size:12px;color:var(--muted)">Entity Recognition</span>
+          <span style="font-size:12px;font-weight:700;color:var(--gold)">87.6%</span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden">
+          <div style="width:87.6%;height:100%;background:var(--gold);border-radius:2px"></div>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center">
+          Model: FinBERT · Updated 2min ago
+        </div>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- News detail modal -->
+<div id="news-modal">
+  <div class="modal-content glass-card">
+    <div class="modal-header">
+      <h2 id="modal-headline"></h2>
+      <button id="modal-close">✕</button>
+    </div>
+    <div class="modal-meta">
+      <span id="modal-source" style="font-size:12px;color:var(--muted)"></span>
+      <span id="modal-company" class="news-company" style="cursor:default"></span>
+      <span id="modal-sector" style="font-size:11px;color:var(--muted);background:var(--glass);padding:2px 8px;border-radius:50px"></span>
+      <span id="modal-sentiment" class="modal-badge"></span>
+    </div>
+    <p id="modal-summary" style="font-size:14px;line-height:1.7;color:rgba(255,255,255,0.75)"></p>
+    <div class="modal-risk-wrap">
+      <label>Risk Score</label>
+      <div class="modal-risk-track"><div id="modal-risk" style="width:0;height:100%;border-radius:3px"></div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn-primary btn-sm" id="modal-set-alert">🔔 Set Alert</button>
+      <button class="btn-outline btn-sm" onclick="document.getElementById('news-modal').classList.remove('active')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
+<script src="https://unpkg.com/globe.gl@2.26.5/dist/globe.gl.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/country-extrude.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/aurora.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+/* ── Init ───────────────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded', () => {
+  new AuroraBackground('aurora-canvas');
+
+  window.globeInstance = new ShockwaveGlobe('globe-container');
+
+  // Fit globe to its container
+  const globeSection = document.querySelector('.globe-section');
+  const resizeGlobe  = () => {
+    if (window.globeInstance?.globe) {
+      window.globeInstance.globe
+        .width(globeSection.clientWidth)
+        .height(globeSection.clientHeight);
+    }
+  };
+  setTimeout(resizeGlobe, 300);
+  window.addEventListener('resize', resizeGlobe);
+});
+
+/* ── Globe controls Hide/Show toggle ─────────────────────────── */
+function toggleGlobeControls() {
+  const row = document.getElementById('globe-ctrl-row');
+  const btn = document.getElementById('globe-hide-btn');
+  row.classList.toggle('hidden');
+  btn.textContent = row.classList.contains('hidden') ? 'Show ▼' : 'Hide ▲';
+}
+
+/* ── News filter-row Hide/Show ───────────────────────────────── */
+function toggleFilterRow(rowId, btn) {
+  const row = document.getElementById(rowId);
+  row.classList.toggle('collapsed');
+  btn.textContent = row.classList.contains('collapsed') ? 'Show ▼' : 'Hide ▲';
+}
+
+/* ── Open Alerts view from message ball ──────────────────────── */
+function openAlertsView() {
+  const alertsTab = document.querySelector('.dash-nav-link[data-view="alerts"]');
+  if (alertsTab) showView(alertsTab, 'alerts');
+}
+
+/* ── Nav view switcher ───────────────────────────────────────── */
+function showView(el, view) {
+  document.querySelectorAll('.dash-nav-link').forEach(l => l.classList.remove('active'));
+  el.classList.add('active');
+
+  const globe      = document.querySelector('.globe-section');
+  const bottom     = document.querySelector('.bottom-panel');
+  const charts     = document.querySelector('.charts-panel');
+  const news       = document.getElementById('news-view');
+  const alertsView = document.getElementById('alerts-view');
+
+  alertsView.classList.remove('active');
+  bottom.classList.remove('news-full-mode');
+
+  if (view === 'globe') {
+    globe.style.display  = '';
+    bottom.style.display = '';
+    bottom.style.gridTemplateColumns = '';
+    charts.style.display = '';
+    news.style.display   = '';
+  } else if (view === 'news') {
+    globe.style.display  = 'none';
+    bottom.style.display = '';
+    bottom.style.gridTemplateColumns = 'minmax(0, 1fr)';
+    bottom.classList.add('news-full-mode');
+    charts.style.display = 'none';
+    news.style.display   = '';
+  } else if (view === 'analytics') {
+    globe.style.display  = 'none';
+    bottom.style.display = '';
+    bottom.style.gridTemplateColumns = 'minmax(0, 1fr) minmax(0, 1fr)';
+    charts.style.display = '';
+    news.style.display   = '';
+  } else if (view === 'alerts') {
+    globe.style.display  = 'none';
+    bottom.style.display = 'none';
+    alertsView.classList.add('active');
+  }
+}
+</script>
+</body>
+</html>

@@ -183,9 +183,9 @@ class ShockwaveGlobe {
 
       // Glow points
       .pointsData(COMPANIES)
-      .pointColor(d => SENTIMENT_COLOR[d.sentiment])
+      .pointColor(d => SENTIMENT_COLOR[d.sentiment] || '#8B96A5')
       .pointAltitude(0.004)
-      .pointRadius(d => 0.16 + d.risk * 0.2)
+      .pointRadius(d => Number.isFinite(d.risk) ? 0.16 + d.risk * 0.2 : 0.16)
       .pointsMerge(false)
 
       // City labels (revealed only when fully zoomed in)
@@ -260,7 +260,9 @@ class ShockwaveGlobe {
 
   /* ── Build fixed stick marker for company (non-floating) ─────── */
   buildMarker(d) {
-    const color = SENTIMENT_COLOR[d.sentiment];
+    const color = SENTIMENT_COLOR[d.sentiment] || '#8B96A5';
+    const avatarColor = String(color).replace('#', '');
+    const sentimentText = d.sentiment || 'signal unavailable';
     const wrap  = document.createElement('div');
     wrap.className  = 'globe-marker gm-stick';
     wrap.dataset.id = d.id;
@@ -272,13 +274,13 @@ class ShockwaveGlobe {
     wrap.innerHTML = `
       <div class="gm-stick-head" style="border-color:${color}">
         <img src="${faviconUrl}" alt="${d.id}"
-          onerror="this.src='https://ui-avatars.com/api/?name=${d.id}&background=0a0f24&color=${color.replace('#','')}&size=36&bold=true&length=4&font-size=0.35'"/>
+          onerror="this.src='https://ui-avatars.com/api/?name=${d.id}&background=0a0f24&color=${avatarColor}&size=36&bold=true&length=4&font-size=0.35'"/>
       </div>
       <div class="gm-stem" style="background:${color}"></div>
       <div class="gm-base" style="background:${color}"></div>
       <div class="gm-tooltip">
         <strong>${d.id}</strong><span>${d.name} · ${d.city}</span>
-        <em class="gm-sent-${d.sentiment}">${d.sentiment}</em>
+        <em>${sentimentText}</em>
       </div>`;
 
     wrap.style.cursor = 'pointer';
@@ -356,7 +358,7 @@ class ShockwaveGlobe {
     this.globe.htmlElementsData([...hubs, ...cos]);
 
     // Render left-side Country Details Pop-up Panel
-    this.renderCountryPanel(name, props, companyCountry);
+    this.renderCountryPanel(name, props);
   }
 
   getFeatureCenter(feature) {
@@ -378,7 +380,7 @@ class ShockwaveGlobe {
     };
   }
 
-  renderCountryPanel(geoName, props, companyCountry) {
+  renderCountryPanel(geoName, props) {
     const panel = document.getElementById('country-panel');
     if (!panel) return;
 
@@ -390,23 +392,6 @@ class ShockwaveGlobe {
     const pop  = meta.population || (props.POP_EST ? Number(props.POP_EST).toLocaleString() : 'N/A');
     const cap  = meta.capital || 'NATIONAL CAPITAL';
     const area = meta.area || '—';
-
-    // Sector statuses derived from companies in that country
-    const cos = COMPANIES.filter(c => c.country === companyCountry);
-    const getStatus = (sector, fallbackLabel, fallbackCls) => {
-      const list = cos.filter(c => c.sector === sector);
-      if (!list.length) return { label: fallbackLabel, cls: fallbackCls };
-      const avgRisk = list.reduce((s, c) => s + c.risk, 0) / list.length;
-      if (avgRisk >= 0.6) return { label: 'High Risk', cls: 'st-red' };
-      if (avgRisk >= 0.4) return { label: 'Stable',    cls: 'st-neutral' };
-      if (list.some(c => c.sentiment === 'positive')) return { label: 'Positive', cls: 'st-teal' };
-      return { label: 'Active', cls: 'st-teal' };
-    };
-
-    const sFin = getStatus('Finance', 'Active',   'st-teal');
-    const sEng = getStatus('Energy',  'High',     'st-teal');
-    const sPha = getStatus('Pharma',  'Stable',   'st-neutral');
-    const sAut = getStatus('Auto',    'Positive', 'st-teal');
 
     panel.innerHTML = `
       <button class="cp-close country-close" onclick="window.globeInstance?.clearCountrySelection()">✕</button>
@@ -421,10 +406,10 @@ class ShockwaveGlobe {
       </div>
       <div class="country-summary-title">STATUS SUMMARY</div>
       <div class="country-status-list">
-        <div class="c-status-row"><span>🏦 Finance</span><strong class="${sFin.cls}">${sFin.label}</strong></div>
-        <div class="c-status-row"><span>⛽ Energy</span><strong class="${sEng.cls}">${sEng.label}</strong></div>
-        <div class="c-status-row"><span>💊 Pharma</span><strong class="${sPha.cls}">${sPha.label}</strong></div>
-        <div class="c-status-row"><span>🚗 Auto</span><strong class="${sAut.cls}">${sAut.label}</strong></div>
+        <div class="c-status-row"><span>🏦 Finance</span><strong class="st-neutral">Risk data unavailable</strong></div>
+        <div class="c-status-row"><span>⛽ Energy</span><strong class="st-neutral">Risk data unavailable</strong></div>
+        <div class="c-status-row"><span>💊 Pharma</span><strong class="st-neutral">Risk data unavailable</strong></div>
+        <div class="c-status-row"><span>🚗 Auto</span><strong class="st-neutral">Risk data unavailable</strong></div>
       </div>`;
 
     panel.classList.add('active');
@@ -524,7 +509,7 @@ class ShockwaveGlobe {
     return pairs.flatMap(([a, b]) => {
       const ca = COMPANIES.find(c => c.id === a);
       const cb = COMPANIES.find(c => c.id === b);
-      if (!ca || !cb) return [];
+      if (!ca || !cb || !Number.isFinite(ca.risk) || !Number.isFinite(cb.risk)) return [];
       const avg = (ca.risk + cb.risk) / 2;
       return [{ startLat:ca.lat, startLng:ca.lng, endLat:cb.lat, endLng:cb.lng,
                 arcColor: avg > 0.5 ? RISK_ARC_COLOR.negative : avg > 0.3 ? RISK_ARC_COLOR.neutral : RISK_ARC_COLOR.positive }];
@@ -564,9 +549,14 @@ class ShockwaveGlobe {
 
   /* ── External API: highlight sentiment ──────────────────────── */
   highlightSentiment(sentiment) {
+    if (sentiment) {
+      const hint = document.getElementById('globe-zoom-hint');
+      if (hint) hint.textContent = 'Company sentiment is unavailable from the current backend API';
+      return;
+    }
+
     document.querySelectorAll('.globe-marker').forEach(el => {
-      const c = COMPANIES.find(co => co.id === el.dataset.id);
-      el.style.opacity = (!sentiment || c?.sentiment === sentiment) ? '1' : '0.15';
+      el.style.opacity = '1';
     });
   }
 

@@ -1,0 +1,27 @@
+.sidebar-section .watchlist-add {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.sidebar-section input#watchlist-input {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 1 1 0 !important;
+    width: 1px !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    color: var(--white);
+    background: var(--glass-b);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.sidebar-section button#add-watchlist-btn {
+    flex: 0 0 32px;
+    min-width: 32px;
+}

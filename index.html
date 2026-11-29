@@ -149,23 +149,23 @@
       <div class="floating-cards">
         <div class="float-card">
           <div class="fc-label">NVDA</div>
-          <div class="fc-val" style="color:#00D4B1">+5.3%</div>
-          <div class="fc-change up">📈 Positive Signal</div>
+          <div class="fc-val" style="color:#00D4B1">—</div>
+          <div class="fc-change up">Market data on dashboard</div>
         </div>
         <div class="float-card">
-          <div class="fc-label">Market Risk</div>
-          <div class="fc-val" style="color:#FFB347">42%</div>
-          <div class="fc-change">⚠️ Moderate</div>
+          <div class="fc-label">Aggregate Risk</div>
+          <div class="fc-val" style="color:#FFB347">Unavailable</div>
+          <div class="fc-change">No aggregate-risk API</div>
         </div>
         <div class="float-card">
           <div class="fc-label">META</div>
-          <div class="fc-val" style="color:#FF4757">-3.8%</div>
-          <div class="fc-change down">📉 High Risk Alert</div>
+          <div class="fc-val" style="color:#FF4757">—</div>
+          <div class="fc-change down">Market data on dashboard</div>
         </div>
         <div class="float-card">
           <div class="fc-label">Sentiment</div>
-          <div class="fc-val" style="color:#00D4B1">63%</div>
-          <div class="fc-change up">Positive Today</div>
+          <div class="fc-val" style="color:#00D4B1">News-based</div>
+          <div class="fc-change up">View real article totals in dashboard</div>
         </div>
       </div>
     </div>
@@ -289,7 +289,7 @@
           .atmosphereAltitude(0.3)
           .backgroundColor('rgba(0,0,0,0)')
           .pointsData(window.COMPANIES || [])
-          .pointColor(d => ({positive:'#00D4B1',neutral:'#FFB347',negative:'#FF4757'}[d.sentiment]))
+          .pointColor(() => '#8B96A5')
           .pointAltitude(0.01)
           .pointRadius(0.4)
           .arcsData([

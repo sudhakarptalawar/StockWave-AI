@@ -15,22 +15,6 @@ evaluation_results/
 data/generated/
 data/processed/
 
-train_model*.py
-prepare_v2_data.py
-evaluate_model.py
-check_v2_overlap.py
-inspect_twitter.py
-download_fiqa.py
-download_twitter.py
-final_integration_test.py
-
-models/**/model.safetensors
-models/**/*.safetensors
-models/**/*.bin
-models/**/*.pt
-models/**/*.pth
-models/**/*.onnx
-
 *.db
 *.sqlite
 *.sqlite3

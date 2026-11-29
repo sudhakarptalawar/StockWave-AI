@@ -1,0 +1,46 @@
+[11:55:14] BASELINE_DATABASE_STATE
+  Status: COMPLETE - news=260, companies=301, sentiment=260, risk=260, alerts=48, market_data=120, watchlist=6, alert_rules=1, orphan_alerts=0, no_sentiment=0, no_risk=0
+[11:55:14] GET /api/health
+  Status: PASS (HTTP Body: {'message': 'Backend is running successfully', 'model': 'Fine-tuned FinBERT', 'project': 'ShockWave AI', 'status': 'online'}) - HTTP 200
+[11:55:14] GET /api/news
+  Status: PASS - HTTP 200, 260 items
+[11:55:14] GET /api/companies
+  Status: PASS - HTTP 200, 13 companies
+[11:55:14] GET /api/dashboard
+  Status: PASS (HTTP total_news=260) - HTTP 200
+[11:55:14] GET /api/market-data
+  Status: PASS - HTTP 200, 24 stocks
+[11:55:14] GET /api/alert-rules
+  Status: PASS - HTTP 200, N/A rules
+[11:55:14] GET /api/watchlist
+  Status: PASS - HTTP 200, N/A items
+[11:55:14] GET /api/market-analytics
+  Status: PASS - HTTP 200, 24 companies
+[11:55:14] POST /api/watchlist
+  Status: PASS (HTTP Body: {'status': 'success', 'watchlist_item': {'company_name': 'Test Symbol Company', 'created_at': '2026-11-29 06:25:14', 'id': 8, 'symbol': 'TESTSYM'}}) - HTTP 201
+[11:55:14] WATCHLIST_POST_VERIFY
+  Status: PASS - Before: 6, After POST: 7, TESTSYM present: True
+[11:55:14] DELETE /api/watchlist/TESTSYM
+  Status: PASS (HTTP Body: {'removed': True, 'status': 'success'}) - HTTP 200
+[11:55:14] WATCHLIST_DELETE_VERIFY
+  Status: PASS - After DELETE: 6, TESTSYM still present: False
+[11:55:14] POST /api/alert-rules
+  Status: PASS (HTTP Body: {'rule': {'created_at': '2026-11-29 06:25:14', 'enabled': 1, 'id': 4, 'min_confidence': 0.0, 'negative_threshold': 45.0, 'symbol': 'TESTCO', 'updated_at': '2026-11-29 06:25:14'}, 'status': 'success'}) - HTTP 201
+[11:55:14] ALERT_RULES_POST_VERIFY
+  Status: PASS - Before: 1, After POST: 2, TESTCO rule: <sqlite3.Row object at 0x00000189A819BF10>
+[11:55:14] GET /api/alert-rules
+  Status: PASS (HTTP Rules count: N/A) - HTTP 200
+[11:55:14] PREEXISTING_AAPL_RULE
+  Status: INFO - AAPL rule: threshold=50.0%, enabled=1
+[11:55:14] CONFIGURABLE_ALERT_TRIGGERED
+  Status: PASS - Configurable alerts: 1, Critical alerts: 1
+[11:55:14] ORPHAN_ALERTS
+  Status: PASS - Orphan alerts: 0 (expected 0)
+[11:55:14] MISSING_SENTIMENT
+  Status: PASS - News items without sentiment: 0 (expected 0)
+[11:55:14] MISSING_RISK
+  Status: PASS - News items without risk: 0 (expected 0)
+[11:55:14] DUPLICATE_ALERTS
+  Status: INFO - Duplicate alert groups: 3 (test artifacts, will be cleaned up)
+[11:55:14] FINAL_DATABASE_STATE
+  Status: COMPLETE - news=260, companies=301, sentiment=260, risk=260, alerts=48, market_data=120, watchlist=6(['AAPL', 'GOOGL', 'META', 'MSFT', 'NVDA', 'TSLA']), alert_rules=1([<sqlite3.Row object at 0x0000018981289030>]), orphan_alerts=0, no_sentiment=0, no_risk=0
